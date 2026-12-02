@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'soap_policy_validator' => [
+        'wsdl_path' => env('SOAP_POLICY_WSDL_PATH', public_path('soap/service.wsdl')),
+        'location' => env('SOAP_POLICY_LOCATION'),
+        'timeout' => (int) env('SOAP_POLICY_TIMEOUT', 3),
+    ],
+
 ];
