@@ -3,15 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Cliente extends Model implements \Serializable
+class Cliente extends Model
 {
-    use \Illuminate\Database\Eloquent\SoftDeletes;
+    use SoftDeletes;
 
     protected $fillable = [
         'tipo_persona', 'tipo_documento', 'numero_documento', 'nombre_razon_social',
         'telefono', 'email', 'direccion', 'ciudad', 'fecha_nacimiento', 'fecha_contacto',
-        'observaciones', 'rep_legal_nombre', 'rep_legal_documento', 'rep_legal_telefono', 'rep_legal_email'
+        'observaciones', 'rep_legal_nombre', 'rep_legal_documento', 'rep_legal_telefono', 'rep_legal_email',
     ];
 
     public function riesgos()
@@ -22,8 +23,8 @@ class Cliente extends Model implements \Serializable
     public function polizas()
     {
         return $this->belongsToMany(Poliza::class, 'cliente_poliza')
-                    ->withPivot('rol')
-                    ->withTimestamps();
+            ->withPivot('rol')
+            ->withTimestamps();
     }
 
     public function annaCredentials()
@@ -35,30 +36,4 @@ class Cliente extends Model implements \Serializable
     {
         return $this->hasMany(ClienteCredencialPago::class);
     }
-
-    /**
-     * Métodos para la interfaz Serializable
-     */
-    public function serialize(): string
-    {
-        return serialize($this->__serialize());
-    }
-
-    public function unserialize(string $data): void
-    {
-        $this->__unserialize(unserialize($data));
-    }
-
-    public function __serialize(): array
-    {
-        return $this->toArray();
-    }
-
-    public function __unserialize(array $data): void
-    {
-        foreach ($data as $key => $value) {
-            $this->$key = $value;
-        }
-    }
 }
-
