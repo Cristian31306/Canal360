@@ -14,11 +14,11 @@ class ServiceRegistry
     {
         // Usamos un archivo local para simular la persistencia del Registry
         $this->storagePath = storage_path('app/remote_registry.json');
-        
-        if (!file_exists($this->storagePath)) {
+
+        if (! file_exists($this->storagePath)) {
             file_put_contents($this->storagePath, json_encode([
                 // Valores por defecto
-                'RegistryServer' => '127.0.0.1:9000'
+                'RegistryServer' => '127.0.0.1:9000',
             ]));
         }
     }
@@ -30,6 +30,7 @@ class ServiceRegistry
     {
         $registry = json_decode(file_get_contents($this->storagePath), true);
         $registry[$serviceName] = $endpoint;
+
         return (bool) file_put_contents($this->storagePath, json_encode($registry));
     }
 
@@ -39,8 +40,8 @@ class ServiceRegistry
     public function lookup(string $serviceName): string
     {
         $registry = json_decode(file_get_contents($this->storagePath), true);
-        
-        if (!isset($registry[$serviceName])) {
+
+        if (! isset($registry[$serviceName])) {
             throw new \Exception("Error: El servicio '$serviceName' no está registrado en el Registry.");
         }
 

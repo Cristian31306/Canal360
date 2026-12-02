@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\CatMineral;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Illuminate\Support\Str;
 use App\Traits\AuditoriaHelper;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class CatMineralController extends Controller
 {
@@ -15,7 +15,7 @@ class CatMineralController extends Controller
     public function index()
     {
         return Inertia::render('Minerales/Config', [
-            'minerales' => CatMineral::orderBy('nombre')->get()
+            'minerales' => CatMineral::orderBy('nombre')->get(),
         ]);
     }
 
@@ -38,12 +38,12 @@ class CatMineralController extends Controller
     public function update(Request $request, CatMineral $cat_minerale)
     {
         $validated = $request->validate([
-            'nombre' => 'required|string|max:255|unique:cat_minerales,nombre,' . $cat_minerale->id,
+            'nombre' => 'required|string|max:255|unique:cat_minerales,nombre,'.$cat_minerale->id,
             'activo' => 'required|boolean',
         ]);
 
         $validated['slug'] = Str::slug($validated['nombre']);
-        
+
         $antes = $cat_minerale->toArray();
         $cat_minerale->update($validated);
 
@@ -60,7 +60,7 @@ class CatMineralController extends Controller
         }
 
         $cat_minerale->delete();
-        
+
         $this->registrarAuditoria('Eliminar Tipo Mineral', 'Configuración', $cat_minerale->id, ['id' => $cat_minerale->id]);
 
         return redirect()->back()->with('success', 'Mineral eliminado correctamente.');

@@ -12,7 +12,7 @@ class ClienteCredencialAnna extends Model
         'cliente_id',
         'usuario',
         'password',
-        'observaciones'
+        'observaciones',
     ];
 
     public function cliente()

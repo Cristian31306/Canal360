@@ -4,15 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Setting;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Illuminate\Support\Facades\Redirect;
+use Inertia\Inertia;
 
 class LandingPageSettingsController extends Controller
 {
     public function index()
     {
         $settings = Setting::where('group', 'like', 'landing_%')->get();
-        
+
         return Inertia::render('Settings/LandingPage', [
             'settings' => $settings,
         ]);
@@ -32,7 +32,7 @@ class LandingPageSettingsController extends Controller
             if (isset($files[$index]['value']) && $files[$index]['value']->isValid()) {
                 $file = $files[$index]['value'];
                 $path = $file->store('landing', 'public');
-                $value = '/storage/' . $path;
+                $value = '/storage/'.$path;
             }
 
             // Evitar guardar "[object File]" o valores nulos si ya existe una ruta

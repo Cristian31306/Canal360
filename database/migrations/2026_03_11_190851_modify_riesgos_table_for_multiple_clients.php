@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -20,7 +21,7 @@ return new class extends Migration
         });
 
         // Migrar datos existentes (si los hay)
-        \Illuminate\Support\Facades\DB::statement('INSERT INTO cliente_riesgo (cliente_id, riesgo_id, created_at, updated_at) SELECT propietario_id, id, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM riesgos');
+        DB::statement('INSERT INTO cliente_riesgo (cliente_id, riesgo_id, created_at, updated_at) SELECT propietario_id, id, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM riesgos');
 
         Schema::table('riesgos', function (Blueprint $table) {
             $table->dropForeign(['propietario_id']);

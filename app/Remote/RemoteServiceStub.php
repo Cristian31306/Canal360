@@ -9,12 +9,13 @@ namespace App\Remote;
 class RemoteServiceStub
 {
     private $serviceName;
+
     private $registry;
 
     public function __construct(string $serviceName)
     {
         $this->serviceName = $serviceName;
-        $this->registry = new ServiceRegistry();
+        $this->registry = new ServiceRegistry;
     }
 
     /**
@@ -51,6 +52,7 @@ class RemoteServiceStub
             if (is_string($item) && strpos($item, '{"class":') === 0) {
                 return Marshaller::unmarshal($item);
             }
+
             return $item;
         }, $data);
 

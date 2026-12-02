@@ -46,7 +46,7 @@ return [
 
             // Exclude these routes even if they matched the rules above.
             'exclude' => [
-                'register', 'login', 'password.*', 'logout', 'verification.*', 'profile.*', 'sanctum/*'
+                'register', 'login', 'password.*', 'logout', 'verification.*', 'profile.*', 'sanctum/*',
             ],
         ],
     ],

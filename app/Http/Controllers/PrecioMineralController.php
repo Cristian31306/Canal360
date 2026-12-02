@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CatMineral;
 use App\Models\PrecioMineral;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Illuminate\Support\Carbon;
-
+use App\Models\PrecioMineralValor;
 use App\Traits\AuditoriaHelper;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Inertia\Inertia;
 
 class PrecioMineralController extends Controller
 {
     use AuditoriaHelper;
+
     public function index(Request $request)
     {
         $query = PrecioMineral::query();
@@ -20,36 +22,36 @@ class PrecioMineralController extends Controller
             $query->where('anio', $request->anio);
         }
 
-        $mineralesActivos = \App\Models\CatMineral::where('activo', true)->get();
+        $mineralesActivos = CatMineral::where('activo', true)->get();
 
         $precios = $query->with('valores.mineral')
-                        ->orderBy('anio', 'desc')
-                        ->orderBy('mes', 'desc')
-                        ->paginate(10)
-                        ->through(function ($p) use ($mineralesActivos) {
-                            $data = [
-                                'id' => $p->id,
-                                'mes' => $p->mes,
-                                'anio' => $p->anio,
-                                'variaciones' => []
-                            ];
+            ->orderBy('anio', 'desc')
+            ->orderBy('mes', 'desc')
+            ->paginate(10)
+            ->through(function ($p) use ($mineralesActivos) {
+                $data = [
+                    'id' => $p->id,
+                    'mes' => $p->mes,
+                    'anio' => $p->anio,
+                    'variaciones' => [],
+                ];
 
-                            foreach ($mineralesActivos as $m) {
-                                $slug = $m->slug;
-                                $data[$slug] = $p->getValor($slug);
-                                $data['variaciones'][$slug] = [
-                                    'porcentaje' => $p->calcularVariacion($slug),
-                                    'diferencia' => $p->calcularDiferencia($slug),
-                                ];
-                            }
-                            
-                            return $data;
-                        });
+                foreach ($mineralesActivos as $m) {
+                    $slug = $m->slug;
+                    $data[$slug] = $p->getValor($slug);
+                    $data['variaciones'][$slug] = [
+                        'porcentaje' => $p->calcularVariacion($slug),
+                        'diferencia' => $p->calcularDiferencia($slug),
+                    ];
+                }
+
+                return $data;
+            });
 
         return Inertia::render('Minerales/Index', [
             'precios' => $precios,
             'minerales' => $mineralesActivos,
-            'filters' => $request->only('anio')
+            'filters' => $request->only('anio'),
         ]);
     }
 
@@ -58,7 +60,7 @@ class PrecioMineralController extends Controller
         return Inertia::render('Minerales/Create', [
             'meses' => $this->getMeses(),
             'anio_actual' => Carbon::now()->year,
-            'minerales' => \App\Models\CatMineral::where('activo', true)->get()
+            'minerales' => CatMineral::where('activo', true)->get(),
         ]);
     }
 
@@ -70,7 +72,7 @@ class PrecioMineralController extends Controller
             'precios' => 'required|array',
         ];
 
-        $mineralesActivos = \App\Models\CatMineral::where('activo', true)->get();
+        $mineralesActivos = CatMineral::where('activo', true)->get();
         foreach ($mineralesActivos as $m) {
             $rules["precios.{$m->id}"] = 'required|numeric|min:0';
         }
@@ -79,8 +81,8 @@ class PrecioMineralController extends Controller
 
         // Evitar duplicados para mes/año
         $exists = PrecioMineral::where('mes', $validated['mes'])
-                             ->where('anio', $validated['anio'])
-                             ->exists();
+            ->where('anio', $validated['anio'])
+            ->exists();
 
         if ($exists) {
             return redirect()->back()->withErrors(['mes' => 'Ya existe un registro para este mes y año.']);
@@ -92,7 +94,7 @@ class PrecioMineralController extends Controller
         ]);
 
         foreach ($validated['precios'] as $catId => $precio) {
-            \App\Models\PrecioMineralValor::create([
+            PrecioMineralValor::create([
                 'precio_mineral_id' => $pMineral->id,
                 'cat_mineral_id' => $catId,
                 'precio' => $precio,
@@ -107,7 +109,7 @@ class PrecioMineralController extends Controller
     public function edit(string $id)
     {
         $precio = PrecioMineral::with('valores')->findOrFail($id);
-        
+
         $preciosMap = [];
         foreach ($precio->valores as $v) {
             $preciosMap[$v->cat_mineral_id] = $v->precio;
@@ -117,7 +119,7 @@ class PrecioMineralController extends Controller
             'precio' => $precio,
             'precios_existentes' => $preciosMap,
             'meses' => $this->getMeses(),
-            'minerales' => \App\Models\CatMineral::where('activo', true)->get()
+            'minerales' => CatMineral::where('activo', true)->get(),
         ]);
     }
 
@@ -131,7 +133,7 @@ class PrecioMineralController extends Controller
             'precios' => 'required|array',
         ];
 
-        $mineralesActivos = \App\Models\CatMineral::where('activo', true)->get();
+        $mineralesActivos = CatMineral::where('activo', true)->get();
         foreach ($mineralesActivos as $m) {
             $rules["precios.{$m->id}"] = 'required|numeric|min:0';
         }
@@ -141,8 +143,8 @@ class PrecioMineralController extends Controller
         // Verificar unicidad si cambió mes o año
         if ($pMineral->mes != $validated['mes'] || $pMineral->anio != $validated['anio']) {
             $exists = PrecioMineral::where('mes', $validated['mes'])
-                                 ->where('anio', $validated['anio'])
-                                 ->exists();
+                ->where('anio', $validated['anio'])
+                ->exists();
 
             if ($exists) {
                 return redirect()->back()->withErrors(['mes' => 'Ya existe un registro para este mes y año.']);
@@ -156,7 +158,7 @@ class PrecioMineralController extends Controller
         ]);
 
         foreach ($validated['precios'] as $catId => $precio) {
-            \App\Models\PrecioMineralValor::updateOrCreate(
+            PrecioMineralValor::updateOrCreate(
                 ['precio_mineral_id' => $pMineral->id, 'cat_mineral_id' => $catId],
                 ['precio' => $precio]
             );

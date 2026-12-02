@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Setting;
 use Illuminate\Database\Seeder;
 
 class SettingSeeder extends Seeder
@@ -167,10 +167,10 @@ class SettingSeeder extends Seeder
         ];
 
         // Limpiar llaves antiguas que ya no se usan
-        \App\Models\Setting::whereIn('key', ['contact_phone_vilma', 'contact_phone_juan'])->delete();
+        Setting::whereIn('key', ['contact_phone_vilma', 'contact_phone_juan'])->delete();
 
         foreach ($settings as $setting) {
-            \App\Models\Setting::updateOrCreate(['key' => $setting['key']], $setting);
+            Setting::updateOrCreate(['key' => $setting['key']], $setting);
         }
     }
 }

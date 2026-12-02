@@ -3,34 +3,38 @@
 namespace App\Http\Controllers;
 
 use App\Models\Aseguradora;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-
+use App\Models\Poliza;
 use App\Traits\AuditoriaHelper;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
 
 class AseguradoraController extends Controller
 {
     use AuditoriaHelper;
+
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
         $query = Aseguradora::query();
-        
+
         if ($request->has('search')) {
             $search = $request->get('search');
             $query->where('nombre', 'like', "%{$search}%")
-                  ->orWhere('nit', 'like', "%{$search}%")
-                  ->orWhereHas('contactos', function($q) use ($search) {
-                      $q->where('nombre', 'like', "%{$search}%");
-                  });
+                ->orWhere('nit', 'like', "%{$search}%")
+                ->orWhereHas('contactos', function ($q) use ($search) {
+                    $q->where('nombre', 'like', "%{$search}%");
+                });
         }
-        
+
         $aseguradoras = $query->with('contactos')->latest()->paginate(10);
+
         return Inertia::render('Aseguradoras/Index', [
             'aseguradoras' => $aseguradoras,
-            'filters' => $request->only('search')
+            'filters' => $request->only('search'),
         ]);
     }
 
@@ -50,10 +54,10 @@ class AseguradoraController extends Controller
         $validated = $request->validate([
             'nombre' => 'required|string|max:255',
             'nit' => [
-                'required', 
-                'string', 
-                'max:50', 
-                \Illuminate\Validation\Rule::unique('aseguradoras')->whereNull('deleted_at')
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('aseguradoras')->whereNull('deleted_at'),
             ],
             'contactos' => 'nullable|array',
             'contactos.*.rol' => 'required|string|max:255',
@@ -65,7 +69,7 @@ class AseguradoraController extends Controller
 
         $data = [
             'nombre' => $validated['nombre'],
-            'nit' => $validated['nit']
+            'nit' => $validated['nit'],
         ];
 
         if ($request->hasFile('logo')) {
@@ -74,7 +78,7 @@ class AseguradoraController extends Controller
 
         $aseguradora = Aseguradora::create($data);
 
-        if (!empty($validated['contactos'])) {
+        if (! empty($validated['contactos'])) {
             $aseguradora->contactos()->createMany($validated['contactos']);
         }
 
@@ -89,19 +93,19 @@ class AseguradoraController extends Controller
     public function show(string $id)
     {
         $aseguradora = Aseguradora::with(['contactos', 'ramos'])->findOrFail($id);
-        
+
         // Ramos únicos que tienen pólizas con esta aseguradora
-        $ramosCount = \App\Models\Poliza::where('aseguradora_id', $aseguradora->id)
+        $ramosCount = Poliza::where('aseguradora_id', $aseguradora->id)
             ->join('ramos', 'polizas.ramo_id', '=', 'ramos.id')
             ->select('ramos.nombre', \DB::raw('count(*) as total'))
             ->groupBy('ramos.nombre')
             ->get();
 
         $driver = \DB::getDriverName();
-        $yearExpr = $driver === 'sqlite' ? "strftime('%Y', inicio_vigencia)" : "YEAR(inicio_vigencia)";
+        $yearExpr = $driver === 'sqlite' ? "strftime('%Y', inicio_vigencia)" : 'YEAR(inicio_vigencia)';
 
         // Estadísticas por año (Año de inicio de vigencia)
-        $statsAnuales = \App\Models\Poliza::where('aseguradora_id', $aseguradora->id)
+        $statsAnuales = Poliza::where('aseguradora_id', $aseguradora->id)
             ->select(\DB::raw("$yearExpr as anio"), \DB::raw('count(*) as total'))
             ->groupBy('anio')
             ->orderBy('anio', 'desc')
@@ -110,7 +114,7 @@ class AseguradoraController extends Controller
         return Inertia::render('Aseguradoras/Show', [
             'aseguradora' => $aseguradora,
             'ramosCount' => $ramosCount,
-            'statsAnuales' => $statsAnuales
+            'statsAnuales' => $statsAnuales,
         ]);
     }
 
@@ -120,8 +124,9 @@ class AseguradoraController extends Controller
     public function edit(string $id)
     {
         $aseguradora = Aseguradora::with('contactos')->findOrFail($id);
+
         return Inertia::render('Aseguradoras/Edit', [
-            'aseguradora' => $aseguradora
+            'aseguradora' => $aseguradora,
         ]);
     }
 
@@ -135,10 +140,10 @@ class AseguradoraController extends Controller
         $validated = $request->validate([
             'nombre' => 'required|string|max:255',
             'nit' => [
-                'required', 
-                'string', 
-                'max:50', 
-                \Illuminate\Validation\Rule::unique('aseguradoras')->ignore($aseguradora->id)->whereNull('deleted_at')
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('aseguradoras')->ignore($aseguradora->id)->whereNull('deleted_at'),
             ],
             'contactos' => 'nullable|array',
             'contactos.*.id' => 'nullable|integer|exists:contacto_aseguradoras,id',
@@ -151,17 +156,17 @@ class AseguradoraController extends Controller
 
         $data = [
             'nombre' => $validated['nombre'],
-            'nit' => $validated['nit']
+            'nit' => $validated['nit'],
         ];
 
         if ($request->hasFile('logo')) {
             if ($aseguradora->logo) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($aseguradora->logo);
+                Storage::disk('public')->delete($aseguradora->logo);
             }
             $data['logo'] = $request->file('logo')->store('logos', 'public');
         } elseif ($request->boolean('remove_logo')) {
             if ($aseguradora->logo) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($aseguradora->logo);
+                Storage::disk('public')->delete($aseguradora->logo);
             }
             $data['logo'] = null;
         }
@@ -173,7 +178,7 @@ class AseguradoraController extends Controller
             $contactosExistentesIds = [];
 
             foreach ($validated['contactos'] as $contactoData) {
-                if (!empty($contactoData['id'])) {
+                if (! empty($contactoData['id'])) {
                     $contacto = $aseguradora->contactos()->find($contactoData['id']);
                     if ($contacto) {
                         $contacto->update($contactoData);

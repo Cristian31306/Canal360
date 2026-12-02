@@ -3,28 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ramo;
+use App\Traits\AuditoriaHelper;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-
-use App\Traits\AuditoriaHelper;
 
 class RamoController extends Controller
 {
     use AuditoriaHelper;
+
     public function index(Request $request)
     {
         $query = Ramo::query();
-        
+
         if ($request->has('search')) {
             $search = $request->get('search');
             $query->where('nombre', 'like', "%{$search}%");
         }
-        
+
         $ramos = $query->latest()->paginate(10);
 
         return Inertia::render('Ramos/Index', [
             'ramos' => $ramos,
-            'filters' => $request->only('search')
+            'filters' => $request->only('search'),
         ]);
     }
 
@@ -49,8 +49,9 @@ class RamoController extends Controller
     public function edit(string $id)
     {
         $ramo = Ramo::findOrFail($id);
+
         return Inertia::render('Ramos/Edit', [
-            'ramo' => $ramo
+            'ramo' => $ramo,
         ]);
     }
 
@@ -59,7 +60,7 @@ class RamoController extends Controller
         $ramo = Ramo::findOrFail($id);
 
         $validated = $request->validate([
-            'nombre' => 'required|string|max:255|unique:ramos,nombre,' . $ramo->id,
+            'nombre' => 'required|string|max:255|unique:ramos,nombre,'.$ramo->id,
         ]);
 
         $antes = $ramo->toArray();

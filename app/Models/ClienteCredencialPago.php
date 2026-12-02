@@ -13,7 +13,7 @@ class ClienteCredencialPago extends Model
         'aseguradora_id',
         'usuario',
         'password',
-        'observaciones'
+        'observaciones',
     ];
 
     public function cliente()

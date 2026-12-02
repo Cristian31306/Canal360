@@ -21,8 +21,8 @@ class CheckPermission
             return $next($request);
         }
 
-        if (!$user->permisos || !in_array($module, $user->permisos)) {
-            abort(403, 'No tienes permisos para acceder al módulo: ' . $module);
+        if (! $user->permisos || ! in_array($module, $user->permisos)) {
+            abort(403, 'No tienes permisos para acceder al módulo: '.$module);
         }
 
         return $next($request);

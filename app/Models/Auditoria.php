@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Auditoria extends Model
 {
     protected $fillable = [
-        'usuario_id', 'accion', 'entidad_afectada', 'entidad_id', 'detalles_json'
+        'usuario_id', 'accion', 'entidad_afectada', 'entidad_id', 'detalles_json',
     ];
 
     protected $casts = [

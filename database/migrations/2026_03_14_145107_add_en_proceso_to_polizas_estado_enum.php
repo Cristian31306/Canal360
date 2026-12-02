@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('polizas', function (Blueprint $table) {
             // Forzamos el cambio de estado a text para evitar errores de enum en SQLite durante migraciones complejas
             $table->string('estado')->default('vigente')->change();
-            
+
             $table->text('liquidacion')->nullable()->after('estado');
             $table->foreignId('poliza_anterior_id')->nullable()->after('liquidacion')->constrained('polizas')->onDelete('set null');
         });
@@ -28,10 +28,10 @@ return new class extends Migration
         Schema::table('polizas', function (Blueprint $table) {
             $table->dropForeign(['poliza_anterior_id']);
             $table->dropColumn(['liquidacion', 'poliza_anterior_id']);
-            
+
             $table->enum('estado', ['vigente', 'vencida', 'renovada', 'cancelada'])
-                  ->default('vigente')
-                  ->change();
+                ->default('vigente')
+                ->change();
         });
     }
 };

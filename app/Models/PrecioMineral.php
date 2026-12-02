@@ -23,7 +23,7 @@ class PrecioMineral extends Model
      */
     public function getValor($slug)
     {
-        $valor = $this->valores()->whereHas('mineral', function($q) use ($slug) {
+        $valor = $this->valores()->whereHas('mineral', function ($q) use ($slug) {
             $q->where('slug', $slug);
         })->first();
 
@@ -55,12 +55,13 @@ class PrecioMineral extends Model
     {
         $anterior = $this->mesAnterior();
         $valorActual = $this->getValor($slug);
-        
-        if (!$anterior || ($valorAnterior = $anterior->getValor($slug)) == 0) {
+
+        if (! $anterior || ($valorAnterior = $anterior->getValor($slug)) == 0) {
             return 0;
         }
 
         $diferencia = $valorActual - $valorAnterior;
+
         return ($diferencia / $valorAnterior) * 100;
     }
 
@@ -71,8 +72,8 @@ class PrecioMineral extends Model
     {
         $anterior = $this->mesAnterior();
         $valorActual = $this->getValor($slug);
-        
-        if (!$anterior) {
+
+        if (! $anterior) {
             return 0;
         }
 

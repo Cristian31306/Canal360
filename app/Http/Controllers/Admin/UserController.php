@@ -4,24 +4,23 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Traits\AuditoriaHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rules;
 use Inertia\Inertia;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Password;
-
-use App\Traits\AuditoriaHelper;
 
 class UserController extends Controller
 {
     use AuditoriaHelper;
+
     /**
      * Check if the authenticated user is an admin.
      */
     protected function authorizeAdmin()
     {
-        if (!auth()->user()->is_admin) {
+        if (! auth()->user()->is_admin) {
             abort(403, 'No tienes permisos para acceder a esta sección.');
         }
     }
@@ -93,7 +92,7 @@ class UserController extends Controller
         $user->name = $request->name;
         $user->email = $request->email;
         $user->permisos = $request->permisos ?? [];
-        
+
         // Only update password if provided
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);

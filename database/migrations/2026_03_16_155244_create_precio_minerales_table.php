@@ -19,7 +19,7 @@ return new class extends Migration
             $table->decimal('plata', 15, 2);
             $table->decimal('platino', 15, 2);
             $table->timestamps();
-            
+
             $table->unique(['mes', 'anio']);
         });
     }

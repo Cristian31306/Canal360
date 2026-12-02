@@ -2,36 +2,36 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Riesgo;
 use App\Models\Cliente;
 use App\Models\Ramo;
+use App\Models\Riesgo;
+use App\Traits\AuditoriaHelper;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-
-use App\Traits\AuditoriaHelper;
 
 class RiesgoController extends Controller
 {
     use AuditoriaHelper;
+
     public function index(Request $request)
     {
         $query = Riesgo::with('clientes');
-        
+
         if ($request->has('search')) {
             $search = $request->get('search');
             $query->where('identificador', 'like', "%{$search}%")
-                  ->orWhere('tipo_riesgo', 'like', "%{$search}%")
-                  ->orWhereHas('clientes', function($q) use ($search) {
-                      $q->where('nombre_razon_social', 'like', "%{$search}%")
+                ->orWhere('tipo_riesgo', 'like', "%{$search}%")
+                ->orWhereHas('clientes', function ($q) use ($search) {
+                    $q->where('nombre_razon_social', 'like', "%{$search}%")
                         ->orWhere('numero_documento', 'like', "%{$search}%");
-                  });
+                });
         }
-        
+
         $riesgos = $query->latest()->paginate(10);
 
         return Inertia::render('Riesgos/Index', [
             'riesgos' => $riesgos,
-            'filters' => $request->only('search')
+            'filters' => $request->only('search'),
         ]);
     }
 
@@ -39,10 +39,10 @@ class RiesgoController extends Controller
     {
         $clientes = Cliente::orderBy('nombre_razon_social')->select('id', 'nombre_razon_social', 'numero_documento')->get();
         $ramos = Ramo::orderBy('nombre')->get();
-        
+
         return Inertia::render('Riesgos/Create', [
             'clientes' => $clientes,
-            'ramos' => $ramos
+            'ramos' => $ramos,
         ]);
     }
 
@@ -76,14 +76,14 @@ class RiesgoController extends Controller
     public function show(string $id)
     {
         $riesgo = Riesgo::with([
-            'clientes.annaCredentials', 
+            'clientes.annaCredentials',
             'clientes.paymentCredentials.aseguradora',
-            'polizas.aseguradora', 
-            'polizas.ramo'
+            'polizas.aseguradora',
+            'polizas.ramo',
         ])->findOrFail($id);
 
         return Inertia::render('Riesgos/Show', [
-            'riesgo' => $riesgo
+            'riesgo' => $riesgo,
         ]);
     }
 
@@ -92,7 +92,7 @@ class RiesgoController extends Controller
         $riesgo = Riesgo::with('clientes:id')->findOrFail($id);
         $clientes = Cliente::orderBy('nombre_razon_social')->select('id', 'nombre_razon_social', 'numero_documento')->get();
         $ramos = Ramo::orderBy('nombre')->get();
-        
+
         // Transformar clientes para que el frontend maneje solo IDs
         $riesgo->cliente_ids = $riesgo->clientes->pluck('id');
         unset($riesgo->clientes);
@@ -100,7 +100,7 @@ class RiesgoController extends Controller
         return Inertia::render('Riesgos/Edit', [
             'riesgo' => $riesgo,
             'clientes' => $clientes,
-            'ramos' => $ramos
+            'ramos' => $ramos,
         ]);
     }
 

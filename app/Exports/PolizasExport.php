@@ -3,10 +3,11 @@
 namespace App\Exports;
 
 use App\Models\Poliza;
+use Illuminate\Database\Eloquent\Builder;
+use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\Exportable;
 
 class PolizasExport implements FromQuery, WithHeadings, WithMapping
 {
@@ -19,39 +20,39 @@ class PolizasExport implements FromQuery, WithHeadings, WithMapping
         $this->filters = $filters;
     }
 
-    public function query()
+    public function query(): Builder
     {
         $query = Poliza::with(['aseguradora', 'ramo', 'clientes', 'riesgo']);
 
-        if (!empty($this->filters['search'])) {
+        if (! empty($this->filters['search'])) {
             $search = $this->filters['search'];
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('numero_poliza', 'like', "%{$search}%")
-                  ->orWhereHas('clientes', function($q) use ($search) {
-                      $q->where('nombre_razon_social', 'like', "%{$search}%")
-                        ->orWhere('nit_cedula', 'like', "%{$search}%");
-                  })
-                  ->orWhereHas('aseguradora', function($q) use ($search) {
-                      $q->where('nombre', 'like', "%{$search}%");
-                  });
+                    ->orWhereHas('clientes', function ($q) use ($search) {
+                        $q->where('nombre_razon_social', 'like', "%{$search}%")
+                            ->orWhere('nit_cedula', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('aseguradora', function ($q) use ($search) {
+                        $q->where('nombre', 'like', "%{$search}%");
+                    });
             });
         }
 
-        if (!empty($this->filters['aseguradora_id'])) {
+        if (! empty($this->filters['aseguradora_id'])) {
             $query->where('aseguradora_id', $this->filters['aseguradora_id']);
         }
 
-        if (!empty($this->filters['ramo_id'])) {
+        if (! empty($this->filters['ramo_id'])) {
             $query->where('ramo_id', $this->filters['ramo_id']);
         }
 
-        if (!empty($this->filters['cliente_id'])) {
-            $query->whereHas('clientes', function($q) {
+        if (! empty($this->filters['cliente_id'])) {
+            $query->whereHas('clientes', function ($q) {
                 $q->where('clientes.id', $this->filters['cliente_id']);
             });
         }
 
-        if (!empty($this->filters['anio'])) {
+        if (! empty($this->filters['anio'])) {
             $fechaCampo = $this->filters['fecha_tipo'] ?? 'inicio_vigencia';
             // Compatibilidad SQLite/MySQL
             if (config('database.default') === 'sqlite') {
@@ -78,7 +79,7 @@ class PolizasExport implements FromQuery, WithHeadings, WithMapping
             'Prima Neta',
             'Tasa (%)',
             'Estado',
-            'Fecha Expedición'
+            'Fecha Expedición',
         ];
     }
 
@@ -96,7 +97,7 @@ class PolizasExport implements FromQuery, WithHeadings, WithMapping
             $poliza->prima_antes_iva,
             number_format($poliza->tasa, 1),
             ucfirst($poliza->estado),
-            $poliza->expedicion_fecha->format('d/m/Y')
+            $poliza->expedicion_fecha->format('d/m/Y'),
         ];
     }
 }

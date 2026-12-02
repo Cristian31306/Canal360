@@ -15,9 +15,9 @@ class Marshaller
     {
         $data = [
             'class' => get_class($object),
-            'payload' => serialize($object)
+            'payload' => serialize($object),
         ];
-        
+
         return json_encode($data);
     }
 
@@ -27,9 +27,9 @@ class Marshaller
     public static function unmarshal(string $marshaled): object
     {
         $data = json_decode($marshaled, true);
-        
-        if (!isset($data['class']) || !isset($data['payload'])) {
-            throw new \Exception("Formato de datos inválido para Unmarshaling.");
+
+        if (! isset($data['class']) || ! isset($data['payload'])) {
+            throw new \Exception('Formato de datos inválido para Unmarshaling.');
         }
 
         // Reconstrucción del objeto preservando su tipo de clase

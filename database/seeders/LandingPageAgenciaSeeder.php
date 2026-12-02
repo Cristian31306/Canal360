@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Setting;
+use Illuminate\Database\Seeder;
 
 class LandingPageAgenciaSeeder extends Seeder
 {
@@ -24,7 +24,7 @@ class LandingPageAgenciaSeeder extends Seeder
             'landing_tech_description' => ['label' => 'Descripción Sección Tecnología', 'value' => 'Líderes en gestión tecnológica de riesgos y seguros en la región. Seguridad real para tiempos modernos.', 'type' => 'textarea'],
             'landing_tech_features' => ['label' => 'Características Tecnológicas (separadas por coma)', 'value' => 'Proteger mis Activos,Notificaciones de renovación,Soporte especializado,Dashboard de coberturas,Historial de siniestros', 'type' => 'text'],
             'landing_footer_description' => ['label' => 'Descripción del Footer', 'value' => 'Seguridad Integral para tu Tranquilidad. Gestionamos tus seguros con la sofisticación y el respaldo que mereces.', 'type' => 'textarea'],
-            
+
             // Descripciones de las 4 categorías de servicios
             'landing_service_cat_1_title' => ['label' => 'Título Servicio 1', 'value' => 'Seguros para Personas', 'type' => 'text'],
             'landing_service_cat_1_description' => ['label' => 'Descripción Servicio 1', 'value' => 'Protección integral para tu familia, salud y patrimonio con el respaldo de las mejores aseguradoras.', 'type' => 'textarea'],
@@ -43,7 +43,7 @@ class LandingPageAgenciaSeeder extends Seeder
                     'value' => $data['value'],
                     'label' => $data['label'],
                     'type' => $data['type'],
-                    'group' => 'landing_page'
+                    'group' => 'landing_page',
                 ]
             );
         }

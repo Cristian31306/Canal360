@@ -5,11 +5,10 @@
  * Este script automatiza todos los pasos necesarios para que el VPS esté al día.
  * Uso: php actualizar.php
  */
-
 function ejecutar($comando)
 {
     echo "\n\033[32m[EJECUTANDO]\033[0m: $comando\n";
-    passthru($comando . ' 2>&1');
+    passthru($comando.' 2>&1');
 }
 
 echo "\n\033[34m====================================================\033[0m\n";

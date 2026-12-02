@@ -15,7 +15,7 @@ class AuditoriaController extends Controller
      */
     protected function authorizeAdmin()
     {
-        if (!auth()->user()->is_admin) {
+        if (! auth()->user()->is_admin) {
             abort(403, 'No tienes permisos para acceder a esta sección.');
         }
     }
@@ -35,11 +35,11 @@ class AuditoriaController extends Controller
         }
 
         if ($request->filled('accion')) {
-            $query->where('accion', 'like', '%' . $request->accion . '%');
+            $query->where('accion', 'like', '%'.$request->accion.'%');
         }
 
         if ($request->filled('entidad')) {
-            $query->where('entidad_afectada', 'like', '%' . $request->entidad . '%');
+            $query->where('entidad_afectada', 'like', '%'.$request->entidad.'%');
         }
 
         if ($request->filled('fecha_inicio')) {

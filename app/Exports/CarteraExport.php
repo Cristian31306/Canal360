@@ -3,10 +3,11 @@
 namespace App\Exports;
 
 use App\Models\Cartera;
+use Illuminate\Database\Eloquent\Builder;
+use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\Exportable;
 
 class CarteraExport implements FromQuery, WithHeadings, WithMapping
 {
@@ -19,51 +20,51 @@ class CarteraExport implements FromQuery, WithHeadings, WithMapping
         $this->filters = $filters;
     }
 
-    public function query()
+    public function query(): Builder
     {
         $query = Cartera::with(['poliza.clientes', 'poliza.aseguradora', 'poliza.ramo', 'abonos']);
 
-        if (!empty($this->filters['search'])) {
+        if (! empty($this->filters['search'])) {
             $search = $this->filters['search'];
-            $query->whereHas('poliza', function($q) use ($search) {
+            $query->whereHas('poliza', function ($q) use ($search) {
                 $q->where('numero_poliza', 'like', "%{$search}%")
-                  ->orWhereHas('clientes', function($q) use ($search) {
-                      $q->where('nombre_razon_social', 'like', "%{$search}%");
-                  });
+                    ->orWhereHas('clientes', function ($q) use ($search) {
+                        $q->where('nombre_razon_social', 'like', "%{$search}%");
+                    });
             });
         }
 
-        if (!empty($this->filters['aseguradora_id'])) {
-            $query->whereHas('poliza', function($q) {
+        if (! empty($this->filters['aseguradora_id'])) {
+            $query->whereHas('poliza', function ($q) {
                 $q->where('aseguradora_id', $this->filters['aseguradora_id']);
             });
         }
 
-        if (!empty($this->filters['ramo_id'])) {
-            $query->whereHas('poliza', function($q) {
+        if (! empty($this->filters['ramo_id'])) {
+            $query->whereHas('poliza', function ($q) {
                 $q->where('ramo_id', $this->filters['ramo_id']);
             });
         }
 
-        if (!empty($this->filters['cliente_id'])) {
-            $query->whereHas('poliza.clientes', function($q) {
+        if (! empty($this->filters['cliente_id'])) {
+            $query->whereHas('poliza.clientes', function ($q) {
                 $q->where('clientes.id', $this->filters['cliente_id']);
             });
         }
 
-        if (!empty($this->filters['anio'])) {
+        if (! empty($this->filters['anio'])) {
             if (config('database.default') === 'sqlite') {
-                $query->whereHas('poliza', function($q) {
+                $query->whereHas('poliza', function ($q) {
                     $q->whereRaw("strftime('%Y', expedicion_fecha) = ?", [$this->filters['anio']]);
                 });
             } else {
-                $query->whereHas('poliza', function($q) {
+                $query->whereHas('poliza', function ($q) {
                     $q->whereYear('expedicion_fecha', $this->filters['anio']);
                 });
             }
         }
 
-        if (!empty($this->filters['estado'])) {
+        if (! empty($this->filters['estado'])) {
             $query->where('estado', $this->filters['estado']);
         }
 
@@ -82,7 +83,7 @@ class CarteraExport implements FromQuery, WithHeadings, WithMapping
             'Estado',
             'Fecha Expedición',
             'Fecha Límite',
-            'Días en Cartera'
+            'Días en Cartera',
         ];
     }
 
@@ -101,7 +102,7 @@ class CarteraExport implements FromQuery, WithHeadings, WithMapping
             ucfirst($cartera->estado),
             $cartera->poliza->expedicion_fecha->format('d/m/Y'),
             $cartera->fecha_limite ? $cartera->fecha_limite->format('d/m/Y') : 'N/A',
-            (int)$diasCarpeta
+            (int) $diasCarpeta,
         ];
     }
 }

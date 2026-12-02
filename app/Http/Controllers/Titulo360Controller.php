@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Titulo360;
 use App\Models\Aseguradora;
-use App\Models\Riesgo;
+use App\Models\Titulo360;
+use App\Traits\AuditoriaHelper;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use App\Traits\AuditoriaHelper;
 
 class Titulo360Controller extends Controller
 {
@@ -66,7 +65,7 @@ class Titulo360Controller extends Controller
         // Ordenamiento
         $sortColumn = $request->get('sort', 'created_at');
         $sortDirection = $request->get('direction', 'desc');
-        
+
         // Validar columnas para evitar inyección si se exponen campos directos
         $validSorts = ['titulo', 'nombre', 'valor_asegurado', 'fecha_inicio', 'fecha_fin', 'created_at'];
         if (in_array($sortColumn, $validSorts)) {
@@ -130,7 +129,7 @@ class Titulo360Controller extends Controller
     {
         $validated = $request->validate([
             'par' => 'nullable|string|max:255',
-            'titulo' => 'required|string|max:255|unique:titulos_360,titulo,' . $titulos_360->id,
+            'titulo' => 'required|string|max:255|unique:titulos_360,titulo,'.$titulos_360->id,
             'nombre' => 'required|string|max:255',
             'minerales' => 'nullable|string',
             'departamento' => 'nullable|string|max:255',

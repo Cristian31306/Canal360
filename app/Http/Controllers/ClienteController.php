@@ -2,33 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Aseguradora;
 use App\Models\Cliente;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-
 use App\Traits\AuditoriaHelper;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
 
 class ClienteController extends Controller
 {
     use AuditoriaHelper;
+
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
         $query = Cliente::query();
-        
+
         if ($request->has('search')) {
             $search = $request->get('search');
             $query->where('nombre_razon_social', 'like', "%{$search}%")
-                  ->orWhere('numero_documento', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+                ->orWhere('numero_documento', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%");
         }
-        
+
         $clientes = $query->latest()->paginate(10);
+
         return Inertia::render('Clientes/Index', [
             'clientes' => $clientes,
-            'filters' => $request->only('search')
+            'filters' => $request->only('search'),
         ]);
     }
 
@@ -49,10 +52,10 @@ class ClienteController extends Controller
             'tipo_persona' => 'required|in:natural,juridica',
             'tipo_documento' => 'required|string|max:10',
             'numero_documento' => [
-                'required', 
-                'string', 
-                'max:50', 
-                \Illuminate\Validation\Rule::unique('clientes')->whereNull('deleted_at')
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('clientes')->whereNull('deleted_at'),
             ],
             'nombre_razon_social' => 'required|string|max:255',
             'telefono' => 'required|string|max:50',
@@ -81,16 +84,16 @@ class ClienteController extends Controller
     public function show(string $id)
     {
         $cliente = Cliente::with([
-            'riesgos.polizas.aseguradora', 
-            'riesgos.polizas.ramo', 
-            'polizas.aseguradora', 
+            'riesgos.polizas.aseguradora',
+            'riesgos.polizas.ramo',
+            'polizas.aseguradora',
             'polizas.ramo',
             'annaCredentials',
-            'paymentCredentials.aseguradora'
+            'paymentCredentials.aseguradora',
         ])->findOrFail($id);
 
         return Inertia::render('Clientes/Show', [
-            'cliente' => $cliente
+            'cliente' => $cliente,
         ]);
     }
 
@@ -100,11 +103,11 @@ class ClienteController extends Controller
     public function edit(string $id)
     {
         $cliente = Cliente::with(['annaCredentials', 'paymentCredentials.aseguradora'])->findOrFail($id);
-        $aseguradoras = \App\Models\Aseguradora::orderBy('nombre')->get(['id', 'nombre']);
-        
+        $aseguradoras = Aseguradora::orderBy('nombre')->get(['id', 'nombre']);
+
         return Inertia::render('Clientes/Edit', [
             'cliente' => $cliente,
-            'aseguradoras' => $aseguradoras
+            'aseguradoras' => $aseguradoras,
         ]);
     }
 
@@ -119,10 +122,10 @@ class ClienteController extends Controller
             'tipo_persona' => 'required|in:natural,juridica',
             'tipo_documento' => 'required|string|max:10',
             'numero_documento' => [
-                'required', 
-                'string', 
-                'max:50', 
-                \Illuminate\Validation\Rule::unique('clientes')->ignore($cliente->id)->whereNull('deleted_at')
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('clientes')->ignore($cliente->id)->whereNull('deleted_at'),
             ],
             'nombre_razon_social' => 'required|string|max:255',
             'telefono' => 'required|string|max:50',
@@ -147,7 +150,7 @@ class ClienteController extends Controller
         $cliente->annaCredentials()->delete();
         if ($request->has('anna_credentials')) {
             foreach ($request->input('anna_credentials') as $cred) {
-                if (!empty($cred['usuario']) && !empty($cred['password'])) {
+                if (! empty($cred['usuario']) && ! empty($cred['password'])) {
                     $cliente->annaCredentials()->create($cred);
                 }
             }
@@ -157,7 +160,7 @@ class ClienteController extends Controller
         $cliente->paymentCredentials()->delete();
         if ($request->has('payment_credentials')) {
             foreach ($request->input('payment_credentials') as $cred) {
-                if (!empty($cred['aseguradora_id']) && !empty($cred['usuario']) && !empty($cred['password'])) {
+                if (! empty($cred['aseguradora_id']) && ! empty($cred['usuario']) && ! empty($cred['password'])) {
                     $cliente->paymentCredentials()->create($cred);
                 }
             }

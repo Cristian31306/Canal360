@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Riesgo extends Model
 {
-    use \Illuminate\Database\Eloquent\SoftDeletes;
+    use SoftDeletes;
 
     protected $fillable = [
-        'tipo_riesgo', 'identificador', 'descripcion', 'es_nad', 'numero_nad'
+        'tipo_riesgo', 'identificador', 'descripcion', 'es_nad', 'numero_nad',
     ];
 
     public function clientes()
